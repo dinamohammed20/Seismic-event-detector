@@ -1,0 +1,32 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# إعداد البيانات: توليد إشارة زلزالية مع ضوضاء
+t = np.linspace(0, 10, 1000)
+noise = np.random.normal(0, 0.2, 1000)  # ضوضاء خفيفة
+event = np.zeros(1000)
+# محاكاة هزة زلزالية قوية في منتصف الوقت
+event[400:600] = 4 * np.exp(-((t[400:600]-5)**2)/0.5) * np.sin(2 * np.pi * 5 * t[400:600])
+signal = noise + event
+
+# خوارزمية الكشف (Threshold Search)
+threshold = 1.5
+detected_indices = np.where(np.abs(signal) > threshold)[0]
+
+
+plt.figure(figsize=(12, 6))
+plt.plot(t, signal, color='gray', alpha=0.5, label='Seismic Raw Data')
+plt.axhline(y=threshold, color='r', linestyle='--', label='Alert Threshold')
+plt.axhline(y=-threshold, color='r', linestyle='--')
+
+# تلوين منطقة الحدث المكتشف باللون الأحمر
+if len(detected_indices) > 0:
+    plt.plot(t[detected_indices], signal[detected_indices], 'ro', markersize=2, label='Detected Event')
+    print(f"✅ Success: Seismic event detected at {t[detected_indices[0]]:.2f} seconds!")
+
+plt.title("Seismic Event Detection System - AI Search & DSP", fontsize=14)
+plt.xlabel("Time (Seconds)", fontsize=12)
+plt.ylabel("Amplitude (G)", fontsize=12)
+plt.legend()
+plt.grid(True, linestyle=':', alpha=0.6)
+plt.show()
